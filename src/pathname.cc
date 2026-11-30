@@ -775,14 +775,16 @@ Fuser_homedir_pathname ()
 int
 match_suffixes (const char *name, lisp ignores)
 {
-  int l = strlen (name);
+  Char *b = (Char *)alloca ((strlen (name) + 1) * sizeof (Char));
+  int l = u82w (b, name) - b;
   for (; consp (ignores); ignores = xcdr (ignores))
     {
       lisp x = xcar (ignores);
       if (!stringp (x))
         continue;
       if (xstring_length (x) <= l
-          && strequal (name + l - xstring_length (x), xstring_contents (x)))
+          && string_equalp (b + l - xstring_length (x), xstring_length (x),
+                            xstring_contents (x), xstring_length (x)))
         return 1;
     }
   return 0;
