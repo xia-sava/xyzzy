@@ -40,7 +40,6 @@ strcaseeq (const char *s1, const char *s2)
   return !strcasecmp (s1, s2);
 }
 
-char *jindex (const char *, int);
 char *jrindex (const char *, int);
 char *find_last_slash (const char *);
 char *find_slash (const char *);

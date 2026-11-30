@@ -750,6 +750,24 @@ lisp-indent-hook property"
     (path-equal path (truename path)))
   => t)
 
+;; 「ビ」は UTF-8 で E3 83 93。ASCII の後に「テレビ」と続くと、93 が CP932 の
+;; 先頭バイトの位置に来る。直後の区切りを字の一部として読み飛ばさないこと
+(deftest truename-utf8-before-separator ()
+  (with-temp-dirs (tmpdir)
+    (let* ((dir (merge-pathnames "テレビ" tmpdir))
+           (file (merge-pathnames "a.txt" dir)))
+      (unwind-protect
+          (progn
+            (create-directory dir)
+            (with-open-file (o file :direction :output)
+              (princ "a" o))
+            (path-equal file (truename file)))
+        (when (file-exist-p file)
+          (delete-file file))
+        (when (file-exist-p dir)
+          (delete-directory dir)))))
+  => t)
+
 #+wow64
 (deftest fix-truename-5 ()
   (let ((path (merge-pathnames "SysWOW64" (si:getenv "SystemRoot"))))

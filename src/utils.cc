@@ -88,23 +88,7 @@ stpncpy (WCHAR *d, const WCHAR *s, int n)
   return d;
 }
 
-char *
-jindex (const char *p, int c)
-{
-  for (const u_char *s = (const u_char *)p; *s;)
-    {
-      if (SJISP (*s) && s[1])
-        s += 2;
-      else
-        {
-          if (*s == c)
-            return (char *)s;
-          s++;
-        }
-    }
-  return 0;
-}
-
+// CP932 のバイト列から、最後に現れる c を探す
 char *
 jrindex (const char *p, int c)
 {
@@ -323,6 +307,7 @@ getc_sjis (const char *&cp)
   return s2w_char (u_char (*cp++));
 }
 
+// CP932 のバイト列と内部の文字列を、大文字と小文字を区別せずに比べる
 int
 strequal (const char *cp, const Char *Cp)
 {
@@ -369,20 +354,13 @@ strcasecmp (const char *s1, const char *s2)
     }
 }
 
+/* パスは UTF-8 で、複数バイトの字の中に区切りのバイトは現れない */
 void
 convert_backsl_with_sl (char *path, int f, int t)
 {
-  for (u_char *s = (u_char *)path; *s;)
-    {
-      if (SJISP (*s) && s[1])
-        s += 2;
-      else
-        {
-          if (*s == f)
-            *s = t;
-          s++;
-        }
-    }
+  for (char *s = path; *s; s++)
+    if (*s == f)
+      *s = t;
 }
 
 void
